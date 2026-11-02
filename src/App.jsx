@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { useTienda } from './estado/Tienda.jsx';
 import Encabezado from './componentes/Encabezado.jsx';
@@ -6,15 +6,18 @@ import Pie from './componentes/Pie.jsx';
 import Cajon from './componentes/Cajon.jsx';
 import Inicio from './paginas/Inicio.jsx';
 import Catalogo from './paginas/Catalogo.jsx';
-import Producto from './paginas/Producto.jsx';
-import Favoritos from './paginas/Favoritos.jsx';
-import { Entrar, Registro } from './paginas/Acceso.jsx';
-import Pago from './paginas/Pago.jsx';
-import { Pedidos, Pedido } from './paginas/Pedidos.jsx';
-import Cuenta from './paginas/Cuenta.jsx';
-import Afinador from './paginas/Afinador.jsx';
-import Creditos from './paginas/Creditos.jsx';
-import NoEncontrada from './paginas/NoEncontrada.jsx';
+
+const Producto = lazy(() => import('./paginas/Producto.jsx'));
+const Favoritos = lazy(() => import('./paginas/Favoritos.jsx'));
+const Entrar = lazy(() => import('./paginas/Acceso.jsx').then((m) => ({ default: m.Entrar })));
+const Registro = lazy(() => import('./paginas/Acceso.jsx').then((m) => ({ default: m.Registro })));
+const Pago = lazy(() => import('./paginas/Pago.jsx'));
+const Pedidos = lazy(() => import('./paginas/Pedidos.jsx').then((m) => ({ default: m.Pedidos })));
+const Pedido = lazy(() => import('./paginas/Pedidos.jsx').then((m) => ({ default: m.Pedido })));
+const Cuenta = lazy(() => import('./paginas/Cuenta.jsx'));
+const Afinador = lazy(() => import('./paginas/Afinador.jsx'));
+const Creditos = lazy(() => import('./paginas/Creditos.jsx'));
+const NoEncontrada = lazy(() => import('./paginas/NoEncontrada.jsx'));
 
 function Privada({ children }) {
   const { usuario } = useTienda();
@@ -43,6 +46,7 @@ export default function App() {
       <Encabezado abrirCarrito={() => setCajon(true)} />
       <main id="principal" ref={principal}>
         <div className="escena" key={lugar.pathname}>
+        <Suspense fallback={<div className="pagina" aria-busy="true" />}>
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/catalogo" element={<Catalogo />} />
@@ -58,6 +62,7 @@ export default function App() {
           <Route path="/creditos" element={<Creditos />} />
           <Route path="*" element={<NoEncontrada />} />
         </Routes>
+        </Suspense>
         </div>
       </main>
       <Pie />
