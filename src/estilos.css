@@ -242,3 +242,8 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Mientras llega una página diferida, el pie no se asoma y luego salta. */
+.pagina[aria-busy="true"] { min-height: 100svh; }
+/* Las páginas cortas (favoritos vacíos) no suben el pie al terminar de cargar. */
+#principal { min-height: 100svh; }
