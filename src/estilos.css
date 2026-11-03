@@ -26,6 +26,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .saltar { position: absolute; left: 12px; top: -80px; z-index: 60; padding: .7rem 1rem; background: var(--tinta); color: #fff; }
 .saltar:focus { top: 12px; }
 .escena { animation: aparecer .7s var(--ease); }
+.escena.quieta { animation: none; }
 @keyframes aparecer { from { opacity: 0; } }
 
 .demo-aviso { padding: .35rem var(--margen); background: var(--noche-2); color: var(--laton); font-size: .8rem; text-align: center; }

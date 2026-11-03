@@ -31,6 +31,11 @@ export default function App() {
   const { avisos } = useTienda();
   const [cajon, setCajon] = useState(false);
   const principal = useRef(null);
+  const primera = useRef(true);
+
+  useEffect(() => {
+    primera.current = false;
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -45,7 +50,7 @@ export default function App() {
       </div>
       <Encabezado abrirCarrito={() => setCajon(true)} />
       <main id="principal" ref={principal}>
-        <div className="escena" key={lugar.pathname}>
+        <div className={primera.current ? "escena quieta" : "escena"} key={lugar.pathname}>
         <Suspense fallback={<div className="pagina" aria-busy="true" />}>
         <Routes>
           <Route path="/" element={<Inicio />} />
