@@ -16,6 +16,7 @@ const inicial = {
 };
 
 function cargar() {
+  if (typeof window === 'undefined') return inicial;
   try {
     return { ...inicial, ...JSON.parse(localStorage.getItem(CLAVE) ?? '{}') };
   } catch {
