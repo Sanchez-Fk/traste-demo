@@ -44,7 +44,10 @@ if (!plantilla.includes(raizVacia)) {
 }
 
 for (const { url, archivo, titulo } of rutas) {
-  let html = plantilla.replace(raizVacia, `<div id="root">${render(url)}</div>`);
+  // Si este HTML se sirve para otra ruta (fallback SPA) o con filtros en la URL,
+  // se vacía antes del primer pintado para no mostrar una página equivocada.
+  const guarda = `<script>if(location.pathname!==${JSON.stringify(url)}||location.search)document.getElementById('root').textContent=''</script>`;
+  let html = plantilla.replace(raizVacia, `<div id="root">${render(url)}</div>${guarda}`);
   if (titulo) html = html.replace(/<title>.*?<\/title>/, `<title>${titulo}</title>`);
   await mkdir(dirname(archivo), { recursive: true });
   await writeFile(archivo, html);

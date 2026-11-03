@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { buscarProducto, productos } from '../data/productos.js';
 import { agregar, calcularTotales, etapaPedido, fijar } from '../lib/carrito.js';
 
@@ -28,6 +28,7 @@ const stockDe = (e, id) => (buscarProducto(id)?.stock ?? 0) - (e.vendidos[id] ??
 
 function reductor(e, a) {
   switch (a.tipo) {
+    case 'reemplazar': return a.estado;
     case 'agregar': return { ...e, carrito: agregar(e.carrito, a.id, a.cantidad, stockDe(e, a.id)) };
     case 'fijar': return { ...e, carrito: fijar(e.carrito, a.id, a.cantidad, stockDe(e, a.id)) };
     case 'vaciar': return { ...e, carrito: [], cupon: null };
@@ -64,12 +65,23 @@ export const useTienda = () => useContext(Ctx);
 
 export const precios = Object.fromEntries(productos.map((p) => [p.id, p.precio]));
 
-export function TiendaProvider({ children }) {
-  const [estado, despachar] = useReducer(reductor, undefined, cargar);
+// Con HTML prerenderizado, el primer render usa el estado vacío del servidor
+// para hidratar sin discrepancias, y lo guardado se carga antes de pintar.
+export function TiendaProvider({ children, hidratar = false }) {
+  const [estado, despachar] = useReducer(reductor, undefined, hidratar ? () => inicial : cargar);
   const [avisos, setAvisos] = useState([]);
   const siguiente = useRef(0);
+  const cargado = useRef(!hidratar);
+
+  useLayoutEffect(() => {
+    if (cargado.current) return;
+    cargado.current = true;
+    despachar({ tipo: 'reemplazar', estado: cargar() });
+  }, []);
 
   useEffect(() => {
+    // Nunca se guarda el estado vacío de la hidratación encima de lo guardado.
+    if (!cargado.current || estado === inicial) return;
     try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch {}
   }, [estado]);
 

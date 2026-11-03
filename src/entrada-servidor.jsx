@@ -12,7 +12,7 @@ import { TiendaProvider } from './estado/Tienda.jsx';
 export function render(url) {
   return renderToString(
     <StaticRouter location={url}>
-      <TiendaProvider>
+      <TiendaProvider hidratar>
         <App />
       </TiendaProvider>
     </StaticRouter>,
